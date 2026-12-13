@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Portfolio de Rayan Lefouany, étudiant en BTS SIO option SISR : réalisations E5, tableau de synthèse, veille technologique et CV.">
+<title>Veille Technologique - Lefouany Rayan</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a class="logo" href="index.html">Portfolio</a>
+<ul class="nav-menu">
+<li><a href="index.html">Accueil</a></li>
+<li><a href="e5.html">E5</a></li>
+<li><a href="tableau.html">Tableau de synthèse</a></li>
+<li><a href="veille.html" class="active">Veille Tech</a></li>
+<li><a href="competences.html">Compétences</a></li>
+<li><a href="parcours.html">Parcours</a></li>
+<li><a href="cv.html">CV</a></li>
+</ul>
+</div>
+</nav>
+<header class="hero">
+<div class="hero-content single">
+<div class="hero-text">
+<h1>Veille Technologique</h1>
+<p class="hero-subtitle">L'automatisation de l'administration système avec Ansible</p>
+</div>
+</div>
+</header>
+
+<section class="about-section">
+<div class="container">
+<div class="about-box">
+<h2 class="section-title">Introduction</h2>
+<p>Quand on doit configurer des dizaines de machines à la main, on perd du temps et on fait des erreurs : un oubli, une machine différente des autres, une manipulation impossible à refaire à l'identique. L'automatisation règle ce problème. Ansible est l'un des outils les plus utilisés pour cela : on écrit dans un fichier ce que l'on veut obtenir, et Ansible l'applique sur toutes les machines. J'ai choisi ce sujet car il est lié à ma spécialité SISR (serveurs, réseaux, Active Directory, déploiement de postes). Informations vérifiées le 12 décembre 2026.</p>
+
+<h3>Problématique</h3>
+<p>En quoi Ansible aide-t-il à administrer plusieurs machines plus vite et avec moins d'erreurs, et comment évolue-t-il aujourd'hui ?</p>
+</div>
+
+<div class="about-box">
+<h3>1. Comment fonctionne Ansible ?</h3>
+<ul>
+<li><b>Sans agent :</b> on n'installe rien sur les machines à administrer. Ansible s'y connecte à distance (en SSH pour Linux) depuis une machine de contrôle.</li>
+<li><b>Inventaire :</b> un fichier qui liste les machines et les range par groupes (par exemple « serveurs web »).</li>
+<li><b>Playbook :</b> un fichier écrit en YAML qui décrit les actions à faire. Chaque action utilise un <b>module</b>, un petit outil prêt à l'emploi (installer un logiciel, créer un utilisateur, copier un fichier).</li>
+<li><b>Résultat toujours identique :</b> si on relance un playbook, Ansible ne refait que ce qui manque. On appelle cela l'idempotence. Avec l'option <code>--check</code>, on peut simuler avant d'appliquer pour vérifier qu'il n'y a pas de problème.</li>
+<li><b>Rôles :</b> on peut ranger les actions dans des rôles pour les réutiliser dans plusieurs projets.</li>
+</ul>
+</div>
+
+<div class="about-box">
+<h3>2. Ansible face aux autres outils</h3>
+<p>Synthèse personnelle à partir de la documentation de chaque outil :</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Outil</th><th>Fonctionnement</th><th>Langage</th><th>Usage principal</th></tr></thead>
+<tbody>
+<tr><td>Ansible</td><td>Sans agent, connexion à distance</td><td>YAML</td><td>Configurer et déployer</td></tr>
+<tr><td>Puppet</td><td>Agent installé sur chaque machine</td><td>Langage propre à Puppet</td><td>Garder une configuration à jour</td></tr>
+<tr><td>Chef</td><td>Agent installé sur chaque machine</td><td>Ruby</td><td>Garder une configuration à jour</td></tr>
+<tr><td>Terraform</td><td>Dialogue avec les services de cloud</td><td>HCL</td><td>Créer des machines et des réseaux dans le cloud</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:1rem">Comme Ansible n'a pas besoin d'agent, il est simple à mettre en place. On l'associe souvent à Terraform : l'un crée les machines, l'autre les configure.</p>
+</div>
+
+<div class="about-box">
+<h3>3. Deux exemples concrets</h3>
+<p>Ces exemples sont adaptés de la documentation pour illustrer l'outil. Il faut les tester dans un laboratoire avant tout usage réel.</p>
+<h4>Installer et activer un service sur des serveurs Linux</h4>
+<p>Fichier d'inventaire (<code>inventaire.ini</code>) :</p>
+<pre><code>[serveurs_web]
+web01 ansible_host=192.168.10.11 ansible_user=admin</code></pre>
+<p>Playbook (<code>web.yml</code>) :</p>
+<pre><code>---
+- name: Installer et activer un serveur web
+  hosts: serveurs_web
+  become: true
+  tasks:
+    - name: Installer nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Démarrer nginx et l'activer au démarrage
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true</code></pre>
+<p>On simule d'abord avec <code>ansible-playbook -i inventaire.ini web.yml --check</code>, puis on applique sans l'option <code>--check</code>. Si on relance une deuxième fois, rien ne change : c'est l'idempotence.</p>
+
+<h4>Réinitialiser un mot de passe Active Directory</h4>
+<p>Cet exemple rappelle mon stage, où j'ai changé des mots de passe Active Directory pour plusieurs agents. Le module <i>microsoft.ad.user</i> permet de le faire de façon reproductible :</p>
+<pre><code>---
+- name: Réinitialiser un mot de passe Active Directory
+  hosts: controleur_domaine
+  tasks:
+    - name: Définir un nouveau mot de passe
+      microsoft.ad.user:
+        identity: jdupont
+        password: "{{ nouveau_mot_de_passe }}"
+        update_password: always
+        password_expired: true
+        state: present</code></pre>
+<p>Ce module s'exécute sur une machine Windows qui dispose du module PowerShell ActiveDirectory. Le mot de passe n'est jamais écrit en clair : on le protège avec Ansible Vault. Pour quelques agents, le faire à la main reste raisonnable ; l'automatisation devient utile quand il y a beaucoup de demandes.</p>
+</div>
+
+<div class="about-box">
+<h3>4. Les nouveautés en 2026</h3>
+<ul>
+<li><b>Deux éléments à distinguer :</b> <i>ansible-core</i> est le moteur, et le <i>paquet Ansible</i> contient le moteur plus de nombreux modules. Une nouvelle version du paquet sort environ toutes les quatre semaines.</li>
+<li><b>Ansible 15 :</b> sorti le 17 novembre 2026, il utilise ansible-core 2.22. Il remplace la série 14 (sortie début juin 2026). Une mise à jour, la 15.1.0, est sortie le 1er décembre 2026.</li>
+<li><b>Versions de Python :</b> Ansible 15 demande une version récente de Python sur la machine de contrôle (3.13 à 3.15). Sur les machines administrées, les versions 3.9 à 3.15 fonctionnent.</li>
+<li><b>Modules Windows :</b> l'ancien module <i>win_domain_user</i> est remplacé par <i>microsoft.ad.user</i>. Les playbooks qui gèrent l'Active Directory doivent donc être mis à jour.</li>
+<li><b>Ansible Automation Platform 2.7 :</b> c'est la version payante de Red Hat, disponible depuis le 3 juin 2026. Elle ajoute une interface web, la gestion des droits des utilisateurs, la planification des tâches, un portail libre-service et un assistant qui aide à écrire du code.</li>
+<li><b>Réaction automatique (Event-Driven Ansible) :</b> Ansible peut lancer une action tout seul quand un événement se produit, par exemple une alerte ou un nouveau ticket.</li>
+<li><b>Intelligence artificielle :</b> Red Hat teste un lien entre Ansible et des assistants d'IA (en préversion). L'IA propose ou lance une action, mais celle-ci passe par un playbook contrôlé.</li>
+</ul>
+</div>
+
+<div class="about-box">
+<h3>5. Sécurité et limites</h3>
+<ul>
+<li><b>Mots de passe :</b> <i>Ansible Vault</i> chiffre les mots de passe et les clés pour pouvoir les ranger dans Git. Il protège les fichiers stockés, mais il faut aussi éviter de les afficher dans les messages de sortie (option <code>no_log</code>).</li>
+<li><b>Mises à jour :</b> une ancienne version qui n'est plus suivie peut contenir des failles non corrigées. Même la plateforme de Red Hat reçoit des correctifs de sécurité, comme celui de mai 2026.</li>
+<li><b>Un outil puissant :</b> un playbook faux peut casser des dizaines de machines d'un coup. Il faut tester, relire et limiter les droits du compte utilisé.</li>
+<li><b>Bien choisir ses modules :</b> les modules <code>shell</code> et <code>command</code> ne garantissent pas toujours le même résultat si on relance. Il vaut mieux utiliser les modules prévus pour chaque tâche.</li>
+<li><b>Apprentissage :</b> Ansible est simple à prendre en main, mais bien organiser ses fichiers demande de la rigueur.</li>
+</ul>
+</div>
+
+<div class="about-box">
+<h3>6. Mon analyse</h3>
+<ul>
+<li><b>Ce qui m'a le plus marqué :</b> on décrit ce que l'on veut obtenir plutôt que de taper des commandes. On peut donc relire, sauvegarder et rejouer une configuration, ce qui est impossible avec des manipulations manuelles.</li>
+<li><b>Où je vois l'intérêt dans mon domaine :</b> déploiement de postes et de serveurs, création de comptes, configuration d'équipements, remise en état après un incident.</li>
+<li><b>Le plus gros risque :</b> la gestion des mots de passe et des droits. Plus on automatise, plus un compte mal protégé devient dangereux.</li>
+<li><b>Ce que je ferais ensuite :</b> refaire une de mes configurations de TP (par exemple installer un service sur une machine virtuelle) avec un playbook, pour voir le temps gagné.</li>
+</ul>
+</div>
+
+<div class="about-box">
+<h3>Conclusion</h3>
+<p>Ansible est devenu un outil central pour administrer des machines : il est simple, lisible, et il fonctionne aussi bien avec Linux, Windows que le réseau. Il évolue vers des actions automatiques et l'intelligence artificielle. Pour un technicien SISR, c'est une compétence utile, à condition de bien tester ses playbooks, de protéger les mots de passe et de garder l'outil à jour.</p>
+</div>
+
+<div class="about-box">
+<h3>Ma méthode de veille : push et pull</h3>
+<p>Je consulte mes sources environ tous les 3 à 4 jours et je note les nouveautés dans le journal ci-dessous. J'utilise deux méthodes :</p>
+<ul>
+<li><b>Push (l'information vient à moi) :</b> la lettre d'information hebdomadaire de la communauté Ansible (« The Bullhorn »), des alertes Google Alerts sur « Ansible », un lecteur de flux RSS (Feedly) et les alertes de sécurité du CERT-FR.</li>
+<li><b>Pull (je vais chercher l'information) :</b> la documentation officielle, les annonces de versions sur le forum Ansible, les pages « nouveautés » de Red Hat et la presse spécialisée.</li>
+</ul>
+<p>Le push m'évite de rater une information importante, et le pull me permet de vérifier à la source.</p>
+</div>
+
+<div class="about-box">
+<h3>Journal de veille</h3>
+<p>Dernière vérification : 12 décembre 2026. Dernières versions trouvées : ansible-core 2.22.0 et Ansible 15.1.0.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Date</th><th>Information</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>1er déc. 2026</td><td>Sortie d'Ansible 15.1.0, première mise à jour de la série 15.</td><td><a href="https://endoflife.date/ansible" target="_blank" rel="noopener">endoflife.date</a></td></tr>
+<tr><td>17 nov. 2026</td><td>Sortie d'Ansible 15.0.0, première version stable de la série 15. Elle utilise ansible-core 2.22.0.</td><td><a href="https://forum.ansible.com/t/release-announcement-ansible-community-package-15-0-0/46795" target="_blank" rel="noopener">Forum Ansible</a></td></tr>
+<tr><td>2 nov. 2026</td><td>Publication d'ansible-core 2.22.0 (le moteur d'Ansible). Une mise à jour de correction, la 2.22.1, est en préparation.</td><td><a href="https://pypi.org/project/ansible-core/" target="_blank" rel="noopener">PyPI</a></td></tr>
+<tr><td>5 oct. 2026</td><td>Mises à jour d'ansible-core 2.21.5 et d'Ansible 14.5.0.</td><td><a href="https://forum.ansible.com/t/new-release-ansible-core-v2-21-5/46415" target="_blank" rel="noopener">Forum Ansible</a> et <a href="https://forum.ansible.com/t/release-announcement-ansible-community-package-14-5-0/46426" target="_blank" rel="noopener">annonce 14.5.0</a></td></tr>
+<tr><td>Début sept. 2026</td><td>ansible-core 2.21.4 : des corrections sont publiées à peu près chaque mois.</td><td><a href="https://forum.ansible.com/t/new-release-ansible-core-v2-21-4/46282" target="_blank" rel="noopener">Forum Ansible</a></td></tr>
+<tr><td>18 juin 2026</td><td>ansible-core 2.21.1, première mise à jour de correction de la série 2.21.</td><td><a href="https://forum.ansible.com/t/new-release-ansible-core-v2-21-1/45939" target="_blank" rel="noopener">Forum Ansible</a></td></tr>
+<tr><td>Juin 2026</td><td>Sortie d'Ansible 14.1.0, première mise à jour de la série 14.</td><td><a href="https://forum.ansible.com/t/the-bullhorn-231/45948" target="_blank" rel="noopener">The Bullhorn n° 231</a></td></tr>
+<tr><td>3 juin 2026</td><td>Ansible Automation Platform 2.7 (version payante de Red Hat) disponible : portail libre-service, assistant de codage et premiers tests d'un lien avec l'IA.</td><td><a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/whats_new-overview_of_redhat_ansible_intro" target="_blank" rel="noopener">Red Hat</a></td></tr>
+<tr><td>25 mai 2026</td><td>Nouvelles versions d'ansible-core pour les séries 2.18, 2.19 et 2.20, et grosse mise à jour de la collection de modules community.general (version 13.0.0).</td><td><a href="https://forum.ansible.com/t/the-bullhorn-229/45842" target="_blank" rel="noopener">The Bullhorn n° 229</a></td></tr>
+<tr><td>18 mai 2026</td><td>Publication d'ansible-core 2.21.0. Le même jour, la communauté parle du règlement européen CRA sur la cybersécurité des produits numériques : à partir du 11 septembre 2026, les failles déjà exploitées par des pirates doivent être signalées.</td><td><a href="https://forum.ansible.com/t/new-release-ansible-core-v2-21-0/45814" target="_blank" rel="noopener">Forum Ansible</a> et <a href="https://forum.ansible.com/t/45809" target="_blank" rel="noopener">The Bullhorn n° 228</a></td></tr>
+<tr><td>4 mai 2026</td><td>Correctif de sécurité pour Ansible Automation Platform 2.6 : plusieurs failles sont corrigées.</td><td><a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.6/whats_new-aap_26_2026_05_04" target="_blank" rel="noopener">Red Hat</a></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="about-box">
+<h3>Sources</h3>
+<ol>
+<li>Documentation Ansible, « Releases and maintenance » : <a href="https://docs.ansible.com/projects/ansible/latest/reference_appendices/release_and_maintenance.html" target="_blank" rel="noopener">docs.ansible.com</a></li>
+<li>Documentation Ansible, calendrier de la version 14 : <a href="https://docs.ansible.com/ansible/devel/roadmap/COLLECTIONS_14.html" target="_blank" rel="noopener">docs.ansible.com/…/COLLECTIONS_14</a></li>
+<li>Forum Ansible, annonce de la version 14.0.0 : <a href="https://forum.ansible.com/t/45873" target="_blank" rel="noopener">forum.ansible.com/t/45873</a></li>
+<li>Forum Ansible, « The Bullhorn » n° 229 (25 mai 2026) : <a href="https://forum.ansible.com/t/the-bullhorn-229/45842" target="_blank" rel="noopener">forum.ansible.com</a></li>
+<li>Documentation Ansible, « Encrypting content with Ansible Vault » : <a href="https://docs.ansible.com/ansible/9/vault_guide/vault_encrypting_content.html" target="_blank" rel="noopener">docs.ansible.com</a> et mise en garde sur les données au repos : <a href="https://docs.ansible.com/ansible/3/user_guide/vault.html" target="_blank" rel="noopener">docs.ansible.com (guide 3)</a></li>
+<li>Red Hat, « Nouveautés d'Ansible Automation Platform » : <a href="https://www.redhat.com/de/whats-new-red-hat-ansible-automation-platform" target="_blank" rel="noopener">redhat.com</a></li>
+<li>Techzine, « Red Hat makes Ansible the trusted execution layer for agentic AI » : <a href="https://www.techzine.eu/news/infrastructure/141317/red-hat-makes-ansible-the-trusted-execution-layer-for-agentic-ai/" target="_blank" rel="noopener">techzine.eu</a></li>
+<li>Red Hat, webinaire sur Event-Driven Ansible : <a href="https://www.redhat.com/en/events/webinar/whats-new-ansible-automation-platforms-event-driven-ansible" target="_blank" rel="noopener">redhat.com</a></li>
+<li>Red Hat, version corrective d'Ansible Automation Platform du 4 mai 2026 : <a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.6/whats_new-aap_26_2026_05_04" target="_blank" rel="noopener">docs.redhat.com</a></li>
+<li>Red Hat, nouveautés du premier trimestre 2026 (serveur MCP en préversion) : <a href="https://www.redhat.com/pt-br/whats-new-red-hat-ansible-automation-platform" target="_blank" rel="noopener">redhat.com</a></li>
+<li>Forum Ansible, annonces de versions d'ansible-core 2.21.x : <a href="https://forum.ansible.com/t/new-release-ansible-core-v2-21-3/46155" target="_blank" rel="noopener">forum.ansible.com</a></li>
+<li>Forum Ansible, « The Bullhorn » n° 228 et n° 231 : <a href="https://forum.ansible.com/t/45809" target="_blank" rel="noopener">n° 228</a>, <a href="https://forum.ansible.com/t/the-bullhorn-231/45948" target="_blank" rel="noopener">n° 231</a></li>
+<li>Documentation Ansible, communiquer avec la communauté (abonnement au Bullhorn) : <a href="https://docs.ansible.com/ansible/latest/community/communication.html" target="_blank" rel="noopener">docs.ansible.com</a></li>
+<li>Forum Ansible, annonces d'Ansible 15.0.0 et d'ansible-core 2.21.5 : <a href="https://forum.ansible.com/t/release-announcement-ansible-community-package-15-0-0/46795" target="_blank" rel="noopener">Ansible 15.0.0</a>, <a href="https://forum.ansible.com/t/new-release-ansible-core-v2-21-5/46415" target="_blank" rel="noopener">ansible-core 2.21.5</a></li>
+<li>PyPI, historique des versions d'ansible-core : <a href="https://pypi.org/project/ansible-core/" target="_blank" rel="noopener">pypi.org</a></li>
+<li>Red Hat, notes de version d'Ansible Automation Platform 2.7 : <a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/whats_new-overview_of_redhat_ansible_intro" target="_blank" rel="noopener">docs.redhat.com</a></li>
+<li>Red Hat, « What's new in Ansible Automation Platform 2.7 » : <a href="https://developers.redhat.com/index.php/articles/2026/06/10/whats-new-red-hat-ansible-automation-platform-2-7" target="_blank" rel="noopener">developers.redhat.com</a></li>
+<li>Documentation Ansible, module <i>microsoft.ad.user</i> : <a href="https://docs.ansible.com/ansible/latest/collections/microsoft/ad/user_module.html" target="_blank" rel="noopener">docs.ansible.com</a></li>
+<li>Documentation Ansible, module <i>win_domain_user</i> (déprécié au profit de microsoft.ad.user) : <a href="https://docs.ansible.com/ansible/latest/modules/win_domain_user_module.html" target="_blank" rel="noopener">docs.ansible.com</a></li>
+<li>Documentation ansible-core, feuille de route de la version 2.22 : <a href="https://docs.ansible.com/projects/ansible-core/devel/roadmap/ROADMAP_2_22.html" target="_blank" rel="noopener">docs.ansible.com</a> et guide de migration : <a href="https://docs.ansible.com/projects/ansible-core/devel/porting_guides/porting_guide_core_2.22.html" target="_blank" rel="noopener">porting guide 2.22</a></li>
+<li>Documentation Ansible, cycle de publication et de maintenance : <a href="https://docs.ansible.com/ansible/devel/reference_appendices/release_and_maintenance.html" target="_blank" rel="noopener">docs.ansible.com</a></li>
+<li>endoflife.date, cycle de vie et compatibilité d'Ansible (versions de Python et de PowerShell) : <a href="https://endoflife.date/ansible" target="_blank" rel="noopener">endoflife.date/ansible</a></li>
+</ol>
+</div>
+</div>
+</section>
+
+<footer class="footer">
+<h4>Contact</h4>
+<p><a href="mailto:rayan.lefouany0@gmail.com">rayan.lefouany0@gmail.com</a> | <a href="tel:+33764743195">+33 7 64 74 31 95</a></p>
+<p>&copy; 2026 Lefouany Rayan</p>
+</footer>
+</body>
+</html>

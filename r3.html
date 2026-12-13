@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Portfolio de Rayan Lefouany, étudiant en BTS SIO option SISR : réalisations E5, tableau de synthèse, veille technologique et CV.">
+<title>R3 – Protocole Spanning Tree - Lefouany Rayan</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a class="logo" href="index.html">Portfolio</a>
+<ul class="nav-menu">
+<li><a href="index.html">Accueil</a></li>
+<li><a href="e5.html" class="active">E5</a></li>
+<li><a href="tableau.html">Tableau de synthèse</a></li>
+<li><a href="veille.html">Veille Tech</a></li>
+<li><a href="competences.html">Compétences</a></li>
+<li><a href="parcours.html">Parcours</a></li>
+<li><a href="cv.html">CV</a></li>
+</ul>
+</div>
+</nav>
+<header class="hero">
+<div class="hero-content single">
+<div class="hero-text">
+<h1>R3 – Protocole Spanning Tree</h1>
+<p class="hero-subtitle">TP Packet Tracer sur six commutateurs</p>
+</div>
+</div>
+</header>
+
+<section class="about-section">
+<div class="container">
+<a href="e5.html" class="read-more back-link">← Retour aux réalisations</a>
+<div class="about-box">
+<h2 class="section-title">Synthèse de la réalisation</h2>
+<ul>
+<li><b>Contexte :</b> une entreprise étudiée (SPANDERO) relie ses locaux techniques par des liaisons redondantes. Ces liaisons forment des boucles : une seule trame de diffusion pourrait tourner indéfiniment entre les commutateurs et rendre le réseau inutilisable.</li>
+<li><b>Objectif :</b> comprendre comment le protocole Spanning Tree (STP) construit une topologie sans boucle en échangeant des messages entre commutateurs (BPDU), puis observer sa réaction aux pannes.</li>
+<li><b>Outils :</b> Cisco Packet Tracer, maquette de six commutateurs, commande <code>show spanning-tree</code>.</li>
+</ul>
+<h3>Déroulement du travail</h3>
+<ol>
+<li><b>Observer les communications :</b> ping entre un PC et le serveur (192.168.1.200), puis suivi du paquet en mode Simulation pour connaître les commutateurs traversés.</li>
+<li><b>Lire la configuration STP :</b> <code>show spanning-tree</code> sur chaque commutateur pour trouver le pont racine (SW1, plus petite adresse MAC à priorité égale), les ports racines, désignés et bloqués. 5 ports sont bloqués pour 10 liaisons entre les 6 commutateurs.</li>
+<li><b>Tester la reconvergence :</b> coupure du lien SW1-SW4, passage de liens en Gigabit (coût 4 contre 19), changement de priorité de SW2 (8192) pour en faire le pont racine, puis panne de SW2 avec un ping continu.</li>
+<li><b>Mettre en application :</b> calcul à la main de l'élection du pont racine (SW5) et des ports bloqués sur un nouveau schéma, puis vérification dans Packet Tracer.</li>
+</ol>
+<h3>Ce que j'en retiens</h3>
+<ul>
+<li>Le pont racine est déterminé par le Bridge ID (priorité, puis adresse MAC) : en entreprise, il vaut mieux fixer la priorité du commutateur de cœur de réseau.</li>
+<li>STP choisit le chemin de moindre coût, pas le plus court : deux liens Gigabit (coût 8) valent mieux qu'un lien FastEthernet (coût 19).</li>
+<li>En cas de panne, le réseau se répare seul, mais avec le STP classique la coupure dure de 30 à 50 secondes (5 pings perdus lors de mon test).</li>
+</ul>
+<div class="tags"><span class="tag">Packet Tracer</span><span class="tag">STP</span><span class="tag">Commutation</span></div>
+</div>
+<div class="about-box">
+<h2 class="section-title">Documentation</h2>
+<p>La documentation complète est disponible ci-dessous.</p>
+<div class="doc-actions plat-only"><a href="TP_Spanning_Tree_Rayan_Lefouany.pdf" class="btn btn-secondary" target="_blank" rel="noopener">Afficher le PDF</a><a href="TP_Spanning_Tree_Rayan_Lefouany.pdf" class="btn btn-secondary" download>Télécharger le compte rendu (PDF)</a><a href="Maquette_STP_Packet_Tracer.pkt" class="btn btn-secondary" download>Télécharger la maquette Packet Tracer (.pkt)</a></div>
+<details class="doc">
+<summary class="btn btn-primary"><span class="lbl-closed">Afficher la documentation</span><span class="lbl-open">Masquer la documentation</span></summary>
+<div class="cr">
+<img class="cr-img" src="r3-p01.jpg" alt="Compte rendu du TP Spanning Tree, page 1" loading="lazy">
+<img class="cr-img" src="r3-p02.jpg" alt="Compte rendu du TP Spanning Tree, page 2" loading="lazy">
+<img class="cr-img" src="r3-p03.jpg" alt="Compte rendu du TP Spanning Tree, page 3" loading="lazy">
+<img class="cr-img" src="r3-p04.jpg" alt="Compte rendu du TP Spanning Tree, page 4" loading="lazy">
+<img class="cr-img" src="r3-p05.jpg" alt="Compte rendu du TP Spanning Tree, page 5" loading="lazy">
+<img class="cr-img" src="r3-p06.jpg" alt="Compte rendu du TP Spanning Tree, page 6" loading="lazy">
+<img class="cr-img" src="r3-p07.jpg" alt="Compte rendu du TP Spanning Tree, page 7" loading="lazy">
+<img class="cr-img" src="r3-p08.jpg" alt="Compte rendu du TP Spanning Tree, page 8" loading="lazy">
+<img class="cr-img" src="r3-p09.jpg" alt="Compte rendu du TP Spanning Tree, page 9" loading="lazy">
+<img class="cr-img" src="r3-p10.jpg" alt="Compte rendu du TP Spanning Tree, page 10" loading="lazy">
+<img class="cr-img" src="r3-p11.jpg" alt="Compte rendu du TP Spanning Tree, page 11" loading="lazy">
+<img class="cr-img" src="r3-p12.jpg" alt="Compte rendu du TP Spanning Tree, page 12" loading="lazy">
+<img class="cr-img" src="r3-p13.jpg" alt="Compte rendu du TP Spanning Tree, page 13" loading="lazy">
+<img class="cr-img" src="r3-p14.jpg" alt="Compte rendu du TP Spanning Tree, page 14" loading="lazy">
+<img class="cr-img" src="r3-p15.jpg" alt="Compte rendu du TP Spanning Tree, page 15" loading="lazy">
+<img class="cr-img" src="r3-p16.jpg" alt="Compte rendu du TP Spanning Tree, page 16" loading="lazy">
+<img class="cr-img" src="r3-p17.jpg" alt="Compte rendu du TP Spanning Tree, page 17" loading="lazy">
+<img class="cr-img" src="r3-p18.jpg" alt="Compte rendu du TP Spanning Tree, page 18" loading="lazy">
+<img class="cr-img" src="r3-p19.jpg" alt="Compte rendu du TP Spanning Tree, page 19" loading="lazy">
+<img class="cr-img" src="r3-p20.jpg" alt="Compte rendu du TP Spanning Tree, page 20" loading="lazy">
+<img class="cr-img" src="r3-p21.jpg" alt="Compte rendu du TP Spanning Tree, page 21" loading="lazy">
+</div>
+</details>
+</div>
+</div>
+</section>
+
+<footer class="footer">
+<h4>Contact</h4>
+<p><a href="mailto:rayan.lefouany0@gmail.com">rayan.lefouany0@gmail.com</a> | <a href="tel:+33764743195">+33 7 64 74 31 95</a></p>
+<p>&copy; 2026 Lefouany Rayan</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Portfolio de Rayan Lefouany, étudiant en BTS SIO option SISR : réalisations E5, tableau de synthèse, veille technologique et CV.">
+<title>R2 – Windows Server 2022 et Windows 10 sous VMware - Lefouany Rayan</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a class="logo" href="index.html">Portfolio</a>
+<ul class="nav-menu">
+<li><a href="index.html">Accueil</a></li>
+<li><a href="e5.html" class="active">E5</a></li>
+<li><a href="tableau.html">Tableau de synthèse</a></li>
+<li><a href="veille.html">Veille Tech</a></li>
+<li><a href="competences.html">Compétences</a></li>
+<li><a href="parcours.html">Parcours</a></li>
+<li><a href="cv.html">CV</a></li>
+</ul>
+</div>
+</nav>
+<header class="hero">
+<div class="hero-content single">
+<div class="hero-text">
+<h1>R2 – Windows Server 2022 et Windows 10 sous VMware</h1>
+<p class="hero-subtitle">Active Directory, DNS et DHCP en machines virtuelles</p>
+</div>
+</div>
+</header>
+
+<section class="about-section">
+<div class="container">
+<a href="e5.html" class="read-more back-link">← Retour aux réalisations</a>
+<div class="about-box">
+<h2 class="section-title">Synthèse de la réalisation</h2>
+<ul>
+<li><b>Objectif :</b> installer un serveur Windows Server 2022 dans une machine virtuelle et y configurer Active Directory, DNS et DHCP, puis valider le fonctionnement depuis un poste client Windows 10.</li>
+<li><b>Outils :</b> VMware Workstation 17 Pro, Windows Server 2022, Windows 10 Pro.</li>
+</ul>
+<h3>Déroulement du travail</h3>
+<ol>
+<li><b>Créer la machine virtuelle</b> Windows Server 2022 dans VMware, à partir de l'ISO d'évaluation de Microsoft.</li>
+<li><b>Préparer le réseau virtuel :</b> sous-réseau 172.16.2.0/24, DHCP de VMware désactivé, carte réseau en segment LAN.</li>
+<li><b>Configurer le serveur :</b> adresse fixe 172.16.2.251, passerelle 172.16.2.254, DNS 127.0.0.1, nom m2l-AD et mot de passe administrateur robuste.</li>
+<li><b>Installer Active Directory et DNS</b> et promouvoir le serveur contrôleur du domaine m2l.local.</li>
+<li><b>Configurer le DNS :</b> zone de recherche inversée et enregistrement du serveur.</li>
+<li><b>Installer le DHCP</b> et créer l'étendue VLAN_INFO (172.16.2.1 à 172.16.2.60) avec la passerelle, le domaine et le serveur DNS.</li>
+<li><b>Tester depuis le client Windows 10 :</b> <code>ipconfig /renew</code>, <code>ping m2l.local</code> et <code>nslookup m2l.local</code>.</li>
+</ol>
+<p><b>Résultat :</b> le serveur m2l-AD est contrôleur du domaine m2l.local, et le client obtient automatiquement son adresse IP, sa passerelle et son DNS. Les résolutions de noms directe et inverse fonctionnent.</p>
+</div>
+
+<div class="about-box">
+<h2 class="section-title">Documentation</h2>
+<p>Le compte rendu complet, avec toutes les captures d'écran, est disponible ci-dessous.</p>
+<div class="doc-actions plat-only"><a href="TP_Windows_Server_2022_AD_DNS_DHCP.pdf" class="btn btn-secondary" target="_blank" rel="noopener">Afficher le PDF</a><a href="TP_Windows_Server_2022_AD_DNS_DHCP.docx" class="btn btn-secondary" download>Télécharger (Word)</a><a href="TP_Windows_Server_2022_AD_DNS_DHCP.pdf" class="btn btn-secondary" download>Télécharger (PDF)</a></div>
+<details class="doc">
+<summary class="btn btn-primary"><span class="lbl-closed">Afficher la documentation</span><span class="lbl-open">Masquer la documentation</span></summary>
+<div class="cr">
+<h3 id="contexte-et-objectif"><strong>1. Contexte et objectif</strong></h3>
+<p>Le but est de créé virtuellement une machine client Windows 10 et un Windows serveur 2022 en y configurant les différents services dans l’ordre suivant: un DHCP, DNS et un AD. Ce compte rendu décrit, captures à l'appui, la mise en place du serveur m2l-AD sous Windows Server 2022 dans VMware Workstation 17 Pro, puis les tests réalisés depuis un poste client Windows 10 Pro.</p>
+<p>Pour ce TP, on prendra les adresses de la M2L.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><strong>Paramètre</strong></th>
+<th><strong>Valeur</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nom du serveur</td>
+<td>m2l-AD</td>
+</tr>
+<tr class="even">
+<td>Domaine</td>
+<td>m2l.local</td>
+</tr>
+<tr class="odd">
+<td>Adresse IP du serveur</td>
+<td>172.16.2.251</td>
+</tr>
+<tr class="even">
+<td>Réseau / masque</td>
+<td>172.16.2.0 / 255.255.255.0 (/24)</td>
+</tr>
+<tr class="odd">
+<td>Passerelle</td>
+<td>172.16.2.254</td>
+</tr>
+<tr class="even">
+<td>Plage DHCP1</td>
+<td>172.16.2.1 à 172.16.2.60</td>
+</tr>
+<tr class="odd">
+<td>Rôles installés</td>
+<td>AD DS, DNS, DHCP</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="préparation-de-la-machine-virtuel"><strong>2. Préparation de la machine virtuel</strong></h3>
+<img class="cr-img" src="r2-img01.jpg" alt="Capture d'écran 1 du compte rendu" loading="lazy">
+<p>L'image ISO est téléchargée depuis le Centre d'évaluation Microsoft (édition 64 bits, en français). Le fichier SERVER_EVAL_x64FRE_fr-fr.iso, d'environ 4,7 Go, apparaît dans l'historique des téléchargements du navigateur. Il s'agit d'une version d'évaluation, suffisante pour la maquette.</p>
+<p><img class="cr-img" src="r2-img02.jpg" alt="Capture d'écran 2 du compte rendu" loading="lazy"></p>
+<p>Dans VMware Workstation 17 Pro, l'assistant « New Virtual Machine Wizard » est lancé avec la configuration « Typical (recommended) », qui crée la machine en quelques étapes.</p>
+<p><img class="cr-img" src="r2-img03.jpg" alt="Capture d'écran 3 du compte rendu" loading="lazy"></p>
+<p>La machine virtuelle démarre sur l'installation de Windows. L'étape « Copie des fichiers de Windows » est terminée et la « Préparation des fichiers pour l'installation » est à 1 %. Les étapes suivantes sont l'installation des fonctionnalités, des mises à jour, puis la finalisation.</p>
+<h3 id="réseau-virtuel-vmware"><strong>3. Réseau virtuel VMware</strong></h3>
+<p><img class="cr-img" src="r2-img04.jpg" alt="Capture d'écran 4 du compte rendu" loading="lazy"></p>
+<p>La liste des réseaux virtuels montre notamment VMnet8 en mode NAT sur le sous-réseau 172.16.2.0 et VMnet9 en mode Host-only sur 172.16.0.0, ce qui correspond au réseau du VLAN INFORMATIQUE et au réseau général du plan d'adressage. VMnet8 est sélectionné avec l'adresse de sous-réseau 172.16.2.0 et le masque 255.255.255.0.</p>
+<p>L'option « Use local DHCP service to distribute IP address to VMs » est décochée pour ce réseau : VMware ne distribue donc pas d'adresses, ce qui laisse cette tâche au serveur DHCP Windows.</p>
+<p><img class="cr-img" src="r2-img05.jpg" alt="Capture d'écran 5 du compte rendu" loading="lazy"></p>
+<p>Dans les paramètres d'une machine virtuelle, la carte réseau (« Network Adapter ») est configurée en « LAN segment » sur « LAN Segment 1 ». Un segment LAN est un réseau privé interne à VMware, qui permet de relier des machines virtuelles entre elles sans passer par le réseau de l'ordinateur hôte.</p>
+<h3 id="configuration-initiale-du-serveur"><strong>4. Configuration initiale du serveur</strong></h3>
+<p><img class="cr-img" src="r2-img06.jpg" alt="Capture d'écran 6 du compte rendu" loading="lazy"></p>
+<p>Après l'installation, le Gestionnaire de serveur s'ouvre sur le tableau de bord. Un seul serveur est géré et le seul rôle présent est « Services de fichiers et de stockage », installé par défaut. Les rôles Active Directory, DNS et DHCP seront ajoutés ensuite.</p>
+<p><img class="cr-img" src="r2-img07.jpg" alt="Capture d'écran 7 du compte rendu" loading="lazy"></p>
+<p>La carte Ethernet0 (Intel 82574L Gigabit) est connectée à 1,0 Gbit/s. Dans les propriétés du protocole IPv4, les options « Obtenir une adresse IP automatiquement » et « Obtenir les adresses des serveurs DNS automatiquement » sont cochées : c'est la configuration par défaut, avant l'attribution d'une adresse fixe.</p>
+<p><img class="cr-img" src="r2-img08.jpg" alt="Capture d'écran 8 du compte rendu" loading="lazy"></p>
+<p>Une adresse fixe est attribuée à la carte : 172.16.2.251, masque 255.255.255.0, passerelle 172.16.2.254. Ces valeurs correspondent au plan d'adressage (serveur AD/DNS/DHCP1, passerelle du VLAN INFORMATIQUE).</p>
+<p>Le serveur DNS préféré est 127.0.0.1 : le serveur s'interroge lui-même, puisqu'il hébergera le service DNS du domaine. Un contrôleur de domaine doit avoir une adresse fixe, comme le rappelle l'assistant d'ajout de rôles.</p>
+<p><img class="cr-img" src="r2-img09.jpg" alt="Capture d'écran 9 du compte rendu" loading="lazy"></p>
+<p>Le Gestionnaire de serveur indique que l'ordinateur s'appelle encore WIN-6723TP7DEKR, qu'il est dans le groupe de travail WORKGROUP et que la carte Ethernet0 porte l'adresse 172.16.2.251. Le système est Windows Server 2022, sur une plateforme VMware.</p>
+<p>Dans la fenêtre « Propriétés système », le champ « Description de l'ordinateur » a été rempli avec m2l-AD.</p>
+<p><img class="cr-img" src="r2-img10.jpg" alt="Capture d'écran 10 du compte rendu" loading="lazy"></p>
+<p>Avec le bouton « Modifier », le nom de l'ordinateur est remplacé par m2l-AD. L'ordinateur reste pour l'instant membre du groupe de travail WORKGROUP, car il deviendra le contrôleur du domaine lors de la promotion.</p>
+<p><img class="cr-img" src="r2-img11.jpg" alt="Capture d'écran 11 du compte rendu" loading="lazy"></p>
+<p>Windows indique qu'un redémarrage est nécessaire pour appliquer le nouveau nom.</p>
+<p><img class="cr-img" src="r2-img12.jpg" alt="Capture d'écran 12 du compte rendu" loading="lazy"></p>
+<p>Dans la console « Gestion de l'ordinateur », section « Utilisateurs et groupes locaux », un mot de passe est défini pour le compte Administrateur. Windows confirme par le message « Le mot de passe a été défini ». Les comptes visibles sont Administrateur, rlefouany, DefaultAccount, Invité et WDAGUtilityAccount.</p>
+<p>Cette étape répond à l'un des prérequis affichés par l'assistant d'ajout de rôles : le compte d'administrateur doit posséder un mot de passe fort.</p>
+<h3 id="installation-dactive-directory-et-du-dns"><strong>5. Installation d'Active Directory et du DNS</strong></h3>
+<img class="cr-img" src="r2-img13.jpg" alt="Capture d'écran 13 du compte rendu" loading="lazy">
+<p>L'assistant s'ouvre sur la page « Avant de commencer », avec le serveur de destination m2l-AD. Il rappelle trois prérequis : un mot de passe fort pour l'administrateur, des adresses IP statiques et les dernières mises à jour de sécurité.</p>
+<p><img class="cr-img" src="r2-img14.jpg" alt="Capture d'écran 14 du compte rendu" loading="lazy"></p>
+<p>Les rôles « Services AD DS » (Active Directory Domain Services) et « Serveur DNS » sont cochés. La description de l'assistant précise que le DNS est plus simple à gérer lorsqu'il est installé sur le même serveur que les services de domaine Active Directory, ce qui est le cas ici.</p>
+<p><img class="cr-img" src="r2-img15.jpg" alt="Capture d'écran 15 du compte rendu" loading="lazy"></p>
+<p>Dans l'assistant de configuration des services de domaine Active Directory, la vérification des prérequis est réussie (« Toutes les vérifications de la configuration requise ont donné satisfaction »). Un avertissement informatif concerne le paramètre de sécurité par défaut des contrôleurs Windows Server 2022 sur les algorithmes de chiffrement compatibles avec Windows NT 4.0.</p>
+<p>L'assistant prévient que le serveur redémarrera automatiquement à la fin de la promotion. Il suffit de cliquer sur « Installer ».</p>
+<p><img class="cr-img" src="r2-img16.jpg" alt="Capture d'écran 16 du compte rendu" loading="lazy"></p>
+<p>Le message « Ce serveur a été correctement configuré en tant que contrôleur de domaine » confirme que la promotion a réussi.</p>
+<p>Deux avertissements restent affichés : l'impossibilité de créer une délégation DNS dans la zone parente m2l.local (erreur « Le serveur RPC n'est pas disponible »), en plus de l'avertissement de sécurité déjà vu. Ici, m2l.local est le domaine racine hébergé sur ce même serveur, sans zone parente sur un autre serveur DNS : il n'y a donc pas de délégation à créer.</p>
+<h3 id="configuration-du-dns"><strong>6. Configuration du DNS</strong></h3>
+<p><img class="cr-img" src="r2-img17.jpg" alt="Capture d'écran 17 du compte rendu" loading="lazy"></p>
+<p>Dans l'assistant « Nouvelle zone », le nom de la zone saisi est m2l-AD. Le texte de l'assistant rappelle que le nom de zone désigne la partie de l'espace de noms DNS dont le serveur est responsable.</p>
+<p><img class="cr-img" src="r2-img18.jpg" alt="Capture d'écran 18 du compte rendu" loading="lazy"></p>
+<p>Dans le Gestionnaire DNS du serveur M2L-AD, la zone de recherche inversée 2.16.172.in-addr.arpa contient trois enregistrements : le SOA (source de nom), le NS (serveur de noms m2l-ad.m2l.local.) et un pointeur PTR associant 172.16.2.251 au nom m2l-AD.m2l.local. Cette zone permet de retrouver un nom à partir d'une adresse IP.</p>
+<p><img class="cr-img" src="r2-img19.jpg" alt="Capture d'écran 19 du compte rendu" loading="lazy"></p>
+<p>Depuis une invite de commandes lancée en administrateur, la commande ipconfig /registerdns force l'enregistrement des noms de la machine dans le DNS. Windows indique que l'opération est lancée et que les erreurs éventuelles seront signalées dans l'Observateur d'événements dans les 15 minutes.</p>
+<h3 id="configuration-du-service-dhcp"><strong>7. Configuration du service DHCP</strong></h3>
+<p><img class="cr-img" src="r2-img20.jpg" alt="Capture d'écran 20 du compte rendu" loading="lazy"></p>
+<p>Le rôle « Serveur DHCP » est coché. Les rôles « Serveur DNS » et « Services AD DS » apparaissent déjà comme installés. Le DHCP permet de distribuer automatiquement les adresses IP aux postes clients.</p>
+<p><img class="cr-img" src="r2-img21.jpg" alt="Capture d'écran 21 du compte rendu" loading="lazy"></p>
+<p>Dans la console DHCP, sous le serveur m2l-ad et IPv4, l'assistant « Nouvelle étendue » est lancé. L'étendue est nommée VLAN_INFO, d'après le VLAN du service informatique.</p>
+<p><img class="cr-img" src="r2-img22.jpg" alt="Capture d'écran 22 du compte rendu" loading="lazy"></p>
+<p>La plage distribuée va de 172.16.2.1 à 172.16.2.60, avec une longueur de masque de 24 bits (255.255.255.0). Elle correspond à la plage DHCP1 du plan d'adressage pour le VLAN INFORMATIQUE (les adresses 172.16.2.61 à 172.16.2.120 sont réservées à la plage DHCP2 du second serveur).</p>
+<p><img class="cr-img" src="r2-img23.jpg" alt="Capture d'écran 23 du compte rendu" loading="lazy"></p>
+<p>L'adresse du routeur ajoutée à l'étendue est 172.16.2.254. Les clients la recevront comme passerelle par défaut.</p>
+<p><img class="cr-img" src="r2-img24.jpg" alt="Capture d'écran 24 du compte rendu" loading="lazy"></p>
+<p>Le domaine parent est m2l.local et l'adresse du serveur DNS est 172.16.2.251. Les clients recevront donc ces informations en même temps que leur adresse IP.</p>
+<p><img class="cr-img" src="r2-img25.jpg" alt="Capture d'écran 25 du compte rendu" loading="lazy"></p>
+<p>La console DHCP affiche l'étendue [172.16.2.0] VLAN_INFO avec l'état « Actif » : le serveur peut désormais répondre aux demandes des clients.</p>
+<h3 id="tests-depuis-le-poste-client"><strong>8. Tests depuis le poste client</strong></h3>
+<p>Les tests suivants sont réalisés depuis un poste client Windows 10 Pro (session rlefouany, nom d'hôte DESKTOP-1506ID4).</p>
+<p><img class="cr-img" src="r2-img26.jpg" alt="Capture d'écran 26 du compte rendu" loading="lazy"></p>
+<p>Après la commande ipconfig /renew, la carte Ethernet0 reçoit l'adresse 172.16.2.2 avec le masque 255.255.255.0, la passerelle 172.16.2.254 et le suffixe DNS m2l.local. Ces valeurs viennent bien de l'étendue configurée. La carte Bluetooth est déconnectée, sans lien avec le test.</p>
+<p><img class="cr-img" src="r2-img27.jpg" alt="Capture d'écran 27 du compte rendu" loading="lazy"></p>
+<p>La commande confirme que le DHCP est activé. Le serveur DHCP et le serveur DNS sont tous deux 172.16.2.251. Le bail a été obtenu le lundi 28 septembre 2026 à 09:10:29 et expire le mardi 6 octobre 2026, soit une durée de 8 jours. L'adresse physique de la carte est 00-0C-29-FA-74-69.</p>
+<p><img class="cr-img" src="r2-img28.jpg" alt="Capture d'écran 28 du compte rendu" loading="lazy"></p>
+<p>La commande ipconfig /flushdns vide le cache de résolution DNS du client. Un nouveau ipconfig /renew redonne la même configuration (172.16.2.2, passerelle 172.16.2.254, suffixe m2l.local).</p>
+<p><img class="cr-img" src="r2-img29.jpg" alt="Capture d'écran 29 du compte rendu" loading="lazy"></p>
+<p>La commande ping m2l.local est résolue en 172.16.2.251, l'adresse du contrôleur de domaine. Les 4 paquets sont reçus, avec un temps inférieur à 1 ms et un TTL de 128, ce qui montre que la résolution DNS et la communication avec le serveur fonctionnent.</p>
+<p><img class="cr-img" src="r2-img30.jpg" alt="Capture d'écran 30 du compte rendu" loading="lazy"></p>
+<p>La commande nslookup m2l.local renvoie l'adresse 172.16.2.251, avec comme serveur répondant m2l-AD.m2l.local. Lancé sans paramètre, nslookup affiche le serveur par défaut m2l-AD.m2l.local (172.16.2.251). Le nom du serveur est donc retrouvé à partir de son adresse, ce qui confirme que la zone de recherche inversée fonctionne. Le caractère accentué mal affiché dans « dÚfaut » vient de l'encodage de la console Windows.</p>
+<h3 id="conclusion"><strong>9. Conclusion</strong></h3>
+<p>Ces étapes ont permis de mettre en place le serveur m2l-AD sous Windows Server 2022, avec une adresse fixe conforme au plan d'adressage, les rôles AD DS et DNS (le serveur est contrôleur du domaine m2l.local) et le rôle DHCP avec l'étendue VLAN_INFO. Les tests depuis le client montrent que celui-ci obtient automatiquement son adresse, sa passerelle et son DNS, et que les résolutions de noms directe et inverse fonctionnent.</p>
+
+</div>
+</details>
+</div>
+</div>
+</section>
+
+<footer class="footer">
+<h4>Contact</h4>
+<p><a href="mailto:rayan.lefouany0@gmail.com">rayan.lefouany0@gmail.com</a> | <a href="tel:+33764743195">+33 7 64 74 31 95</a></p>
+<p>&copy; 2026 Lefouany Rayan</p>
+</footer>
+</body>
+</html>
