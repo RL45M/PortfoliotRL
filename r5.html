@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Portfolio de Rayan Lefouany, étudiant en BTS SIO option SISR : réalisations E5, tableau de synthèse, veille technologique et CV.">
+<title>Projet M2L - Lefouany Rayan</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-container">
+<a class="logo" href="index.html">Portfolio</a>
+<ul class="nav-menu">
+<li><a href="index.html">Accueil</a></li>
+<li><a href="e5.html">E5</a></li>
+<li><a href="tableau.html" class="active">Tableau de synthèse</a></li>
+<li><a href="veille.html">Veille Tech</a></li>
+<li><a href="competences.html">Compétences</a></li>
+<li><a href="parcours.html">Parcours</a></li>
+<li><a href="cv.html">CV</a></li>
+</ul>
+</div>
+</nav>
+<header class="hero">
+<div class="hero-content single">
+<div class="hero-text">
+<h1>Projet M2L</h1>
+<p class="hero-subtitle">Maquette de l'infrastructure réseau sur Packet Tracer</p>
+</div>
+</div>
+</header>
+
+<section class="about-section">
+<div class="container">
+<a href="tableau.html" class="read-more back-link">← Retour au tableau de synthèse</a>
+<div class="about-box">
+<h2 class="section-title">Synthèse de la réalisation</h2>
+<ul>
+<li><b>Contexte :</b> la Maison des Ligues de Lorraine (M2L) héberge des ligues sportives régionales et leur fournit un réseau et des services informatiques. Dans le cadre d'un PPE proposé par le réseau CERTA, je me place en technicien du département réseau (mission 2).</li>
+<li><b>Objectif :</b> construire sur Packet Tracer une maquette de l'infrastructure décrite dans le cahier des charges.</li>
+<li><b>Outils :</b> Cisco Packet Tracer, commandes <code>show</code>, ping.</li>
+</ul>
+<h3>Déroulement du travail</h3>
+<p>La maquette est construite par versions successives, chacune enregistrée dans un fichier séparé. À chaque étape, je configure, je contrôle avec une commande <code>show</code>, je teste avec un ping et je garde une capture.</p>
+<ol>
+<li><b>V1 :</b> VLAN et routage entre VLAN (une ligue par VLAN).</li>
+<li><b>V2 :</b> DHCP sur le routeur pour distribuer les adresses aux postes des ligues.</li>
+<li><b>V3 :</b> réseau de la M2L (serveurs) relié par le protocole de routage OSPF.</li>
+<li><b>V4 :</b> zone démilitarisée (DMZ) avec serveurs web et FTP, accès à Internet avec traduction d'adresses (PAT) et liste de contrôle d'accès (ACL).</li>
+<li><b>V5 :</b> Spanning Tree sur trois commutateurs, VLAN de gestion et accès d'administration en SSH.</li>
+</ol>
+<h3>Résultat et limites</h3>
+<p>La maquette fonctionne de la V1 à la V5 et a été testée à chaque étape. La documentation liste aussi les limites de sécurité que j'ai identifiées, par exemple l'absence de filtrage du trafic qui part de la DMZ ou le fait que les ligues ne sont pas isolées entre elles.</p>
+<div class="tags"><span class="tag">Packet Tracer</span><span class="tag">VLAN</span><span class="tag">DHCP</span><span class="tag">OSPF</span><span class="tag">DMZ</span><span class="tag">PAT</span><span class="tag">ACL</span><span class="tag">STP</span><span class="tag">SSH</span></div>
+</div>
+<div class="about-box">
+<h2 class="section-title">Documentation</h2>
+<p>La documentation complète du projet, avec toutes les captures d'écran, est disponible en PDF.</p>
+<div class="doc-actions">
+<a href="Mission2_M2L_documentation.pdf" class="btn btn-primary" target="_blank" rel="noopener">Afficher la documentation</a>
+<a href="Mission2_M2L_documentation.pdf" class="btn btn-secondary" download>Télécharger (PDF)</a>
+<a href="Mission2_M2L_documentation.docx" class="btn btn-secondary" download>Télécharger (Word)</a>
+</div>
+</div>
+</div>
+</section>
+
+<footer class="footer">
+<h4>Contact</h4>
+<p><a href="mailto:rayan.lefouany0@gmail.com">rayan.lefouany0@gmail.com</a> | <a href="tel:+33764743195">+33 7 64 74 31 95</a></p>
+<p>&copy; 2026 Lefouany Rayan</p>
+</footer>
+</body>
+</html>

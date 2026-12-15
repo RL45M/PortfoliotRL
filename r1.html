@@ -38,14 +38,18 @@
 <h2 class="section-title">Stage à la mairie de Pantin</h2>
 <h3>Contexte</h3>
 <p>Stage de première année de BTS SIO réalisé de mai à juin 2026 au sein du service informatique de la mairie de Pantin. Les demandes des agents arrivent par tickets dans GLPI, et les techniciens interviennent au bureau ou sur site.</p>
-<h3>Situation : problème de connexion à l'application Incovar dans une crèche</h3>
+<h3>Situation : accompagnement d'une crèche pour la messagerie et Incovar</h3>
 <ul>
-<li><b>Demande :</b> un ticket GLPI signale que des agents d'une crèche de la ville n'arrivent plus à se connecter à Incovar, une application de gestion des temps et des congés dans laquelle les agents posent leurs congés.</li>
-<li><b>Intervention :</b> nous nous sommes déplacés dans la crèche pour traiter le problème directement sur place.</li>
-<li><b>Action :</b> modification du mot de passe Active Directory des utilisateurs concernés.</li>
-<li><b>Vérification :</b> nouvelle tentative de connexion à Incovar, en suivant une liste de contrôles.</li>
-<li><b>Résultat :</b> la connexion à Incovar a de nouveau fonctionné après le changement du mot de passe, vérifiée avec trois à quatre agents différents.</li>
+<li><b>Demande :</b> un ticket GLPI, créé en avril 2026 par la responsable d'un multi-accueil (crèche) de la ville, demande l'intervention d'une personne du service informatique pendant une matinée pour accompagner les professionnelles sur l'accès à leur boîte mail professionnelle et sur l'utilisation du logiciel Incovar, une application de gestion des temps et des congés. Un technicien du service a d'abord demandé quels agents n'arrivaient pas à se connecter à leur messagerie.</li>
+<li><b>Suivi du ticket :</b> un technicien demande quels agents ne peuvent pas se connecter à leur messagerie, et les échanges dans le ticket orientent le diagnostic vers des difficultés côté utilisateur.</li>
+<li><b>Intervention :</b> nous nous sommes déplacés dans la crèche pour traiter le problème sur place.</li>
+<li><b>Action :</b> modification du mot de passe Active Directory des agents concernés.</li>
+<li><b>Vérification :</b> nouvelle tentative de connexion à la messagerie et à Incovar, en suivant une liste de contrôles.</li>
+<li><b>Résultat :</b> la connexion a de nouveau fonctionné après le changement du mot de passe, vérifiée avec trois à quatre agents différents.</li>
 </ul>
+<h3>Le ticket</h3>
+<img class="grille-img" src="ticket-incovar.png" alt="Demande d'intervention dans le ticket GLPI, informations personnelles masquées">
+<p class="tbl-hint">Capture du ticket GLPI, noms et coordonnées masqués.</p>
 <h3>Démarche de diagnostic</h3>
 <ol>
 <li>Vérifier le format de l'identifiant : il s'écrit sans point (par exemple rlefouany), alors que l'adresse mail en contient un.</li>
